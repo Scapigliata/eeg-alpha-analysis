@@ -28,9 +28,18 @@ alpha_power = np.mean(data**2, axis=0)
 times = raw.times
 
 # Plot alpha power over time
-plt.figure()
+plt.figure(figsize=(10, 4))
+
 plt.plot(times, alpha_power)
+
 plt.xlabel("Time (s)")
 plt.ylabel("Alpha Power")
 plt.title("EEG Alpha Power Over Time")
+
+plt.tight_layout()
+
+# Save figure
+plt.savefig("figures/alpha_power.png", dpi=300)
+
+# Show figure
 plt.show()
