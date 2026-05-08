@@ -18,28 +18,34 @@ raw.filter(1., 40.)
 # Extract alpha band (8–12 Hz)
 alpha = raw.copy().filter(8., 12.)
 
-# Get data (channels x time)
-data = alpha.get_data()
+from mne.time_frequency import psd_array_welch
 
-# Compute power (mean squared signal)
-alpha_power = np.mean(data**2, axis=0)
+# Get EEG data
+data = raw.get_data()
 
-# Create time vector
-times = raw.times
+# Compute PSD using Welch's method
+psds, freqs = psd_array_welch(
+    data,
+    sfreq=raw.info['sfreq'],
+    fmin=1,
+    fmax=40,
+    n_fft=2048
+)
 
-# Plot alpha power over time
+# Average across channels
+mean_psd = psds.mean(axis=0)
+
+# Plot frequency spectrum
 plt.figure(figsize=(10, 4))
 
-plt.plot(times, alpha_power)
+plt.plot(freqs, mean_psd)
 
-plt.xlabel("Time (s)")
-plt.ylabel("Alpha Power")
-plt.title("EEG Alpha Power Over Time")
+plt.xlabel("Frequency (Hz)")
+plt.ylabel("Power Spectral Density")
+plt.title("EEG Power Spectrum")
 
 plt.tight_layout()
 
-# Save figure
-plt.savefig("figures/alpha_power.png", dpi=300)
+plt.savefig("figures/power_spectrum.png", dpi=300)
 
-# Show figure
 plt.show()
