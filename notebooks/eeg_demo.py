@@ -9,6 +9,25 @@ raw_path = data_path / 'MEG' / 'sample' / 'sample_audvis_filt-0-40_raw.fif'
 
 raw = mne.io.read_raw_fif(raw_path, preload=True)
 
+events = mne.find_events(raw)
+print(events[:10])
+
+epochs = mne.Epochs(
+    raw,
+    events,
+    tmin=-0.2,
+    tmax=0.5,
+    baseline=(None, 0),
+    preload=True
+)
+
+evoked = epochs.average()
+evoked.plot()
+
+evoked.plot_topomap(times=[0.1, 0.2, 0.3])
+
+evoked.plot_joint()
+
 # Keep EEG only
 raw.pick_types(meg=False, eeg=True)
 
